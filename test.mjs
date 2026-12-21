@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import { Datapack, SupportEngine } from './engine.mjs';
+import { MekoAdapter } from './meko-adapter.mjs';
+
+const data = new Datapack(false);
+const engine = new SupportEngine(data);
+const privateMemory = data.addMemory({ title: 'Webhook duplicate charge', text: 'Use webhook event_id as an idempotency key and ignore already processed retries.' });
+
+assert(data.search('duplicate webhook payment').length > 0, 'retrieval finds overlapping memory');
+assert.equal(data.search('duplicate webhook payment')[0].visibility, 'private', 'new memory starts private');
+data.promote(privateMemory.id);
+assert.equal(data.search('duplicate webhook payment')[0].visibility, 'shared', 'promotion makes knowledge searchable');
+assert(data.search('duplicate webhook payment')[0].score > 0, 'shared memory receives a relevance score');
+const firstScore = data.search('duplicate webhook payment')[0].score;
+data.recordFeedback(privateMemory.id);
+assert(data.search('duplicate webhook payment')[0].score > firstScore, 'positive feedback improves the next retrieval score');
+assert.match(data.missingContext('duplicate webhook payment from Acme', data.search('duplicate webhook payment from Acme')), /acme/i, 'missing context explains uncovered terms');
+data.addTrace({ agent: 'Auditor', action: 'review' });
+data.addTrace({ agent: 'Auditor', action: 'promote' });
+assert(data.verifyTrace(), 'trace hash chain verifies');
+const counts = data.tokenComparison('duplicate webhook payment');
+assert(counts.slice < counts.baseline, 'retrieved slice saves tokens');
+assert(counts.savingsPercent > 0, 'token comparison reports savings percentage');
+const fallback = new MekoAdapter({ url: undefined, key: undefined, local: new Datapack(false) });
+assert.equal(fallback.remote, false, 'adapter uses local fallback without credentials');
+const local = await fallback.writeMemory({ title: 'offline', text: 'offline datapack' });
+assert.equal(local.visibility, 'private', 'offline adapter writes private memory');
+const run = await engine.handle('Payment webhook retry caused a duplicate charge');
+assert(run.solution.includes('idempotency'), 'resolver produces an idempotency solution');
+assert.equal(data.artifacts.at(-1).version, 1, 'first resolution publishes runbook v1');
+assert(data.search('Payment webhook retry duplicate charge').some(item => item.visibility === 'shared'), 'shared knowledge is visible to a later agent search');
+console.log('All 13 assertions passed.');

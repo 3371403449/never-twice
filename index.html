@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Never Twice — Second Shift</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1118;--panel:#121d28;--line:#263747;--muted:#91a6b9;--ink:#edf5fa;--mint:#65e0c1;--blue:#73b9ff;--gold:#ffc66d;--rose:#ff8e9e}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#183142 0,transparent 55%),var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,sans-serif}
+    header{padding:36px 24px 30px;border-bottom:1px solid var(--line)}.hero,main{max-width:1180px;margin:auto}.eyebrow,.label{text-transform:uppercase;letter-spacing:.13em;font-size:11px;color:var(--mint);font-weight:700}h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:8px 0}h2{font-size:19px;margin:0 0 14px}h3{font-size:14px;margin:20px 0 8px}.lead{max-width:720px;color:#b8c8d6;margin:10px 0 0}.hero-meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.chip,.pill{border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--muted);font-size:12px}.chip b{color:var(--ink)}main{padding:22px 20px 50px}.panel{background:linear-gradient(145deg,#14212d,#101923);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:16px;box-shadow:0 12px 30px #0002}.agents{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.agent{padding:13px;border:1px solid var(--line);border-radius:11px;background:#0d1720}.agent-head{display:flex;justify-content:space-between;align-items:center}.agent-name{font-weight:750}.agent-desc,.muted,small{color:var(--muted)}.state{font-size:11px;color:var(--muted)}.state::before{content:"";display:inline-block;width:7px;height:7px;background:#607486;border-radius:50%;margin-right:6px}.state.working{color:var(--gold)}.state.working::before{background:var(--gold);box-shadow:0 0 9px var(--gold)}.state.done{color:var(--mint)}.state.done::before{background:var(--mint)}
+    .toolbar,.row,.counts,.tabs{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.toolbar{margin-top:15px}button{background:#1b2b39;color:var(--ink);border:1px solid #385064;border-radius:9px;padding:9px 13px;font:inherit;cursor:pointer}button:hover{border-color:var(--mint)}button.primary{background:#176e61;border-color:#42c6aa;font-weight:700}.stage{margin-left:auto;color:var(--muted);font-size:12px}.grid{display:grid;grid-template-columns:1.12fr .88fr;gap:16px}.input-row{display:flex;gap:9px}input{min-width:0;flex:1;background:#0b141d;border:1px solid var(--line);border-radius:9px;padding:11px;color:var(--ink);font:inherit}.answer{padding:13px;background:#0b151e;border-left:3px solid var(--mint);border-radius:5px;white-space:pre-wrap}.item{padding:11px 0;border-bottom:1px solid #20303d}.item:last-child{border-bottom:0}.bar{height:7px;background:#263746;border-radius:8px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#38bda3,var(--mint));border-radius:8px}.score-row{display:flex;justify-content:space-between;font-size:12px}.tabs{margin-bottom:12px}.tab{padding:5px 9px;border:1px solid var(--line);border-radius:7px;font-size:12px;color:var(--muted)}.tab b{color:var(--ink);margin-left:5px}.promote{display:inline-block;color:var(--gold);padding:2px 8px;border:1px solid #755b32;border-radius:999px;font-size:11px}.trace{font:12px/1.5 ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere}.trace button{font-size:11px;padding:4px 8px}.trace-detail{color:#bbcad5;margin-top:7px}.metric{flex:1;min-width:105px;padding:11px;border:1px solid var(--line);border-radius:10px}.metric b{display:block;font-size:20px}.metric small{font-size:11px}.savings{color:var(--mint)}.log{max-height:330px;overflow:auto}.empty{color:var(--muted);font-size:13px}.evolution{display:flex;gap:10px;align-items:stretch}.version{flex:1;background:#0b151e;border:1px solid var(--line);border-radius:10px;padding:11px}.version.current{border-color:#3b9c88}.arrow{align-self:center;color:var(--mint);font-size:20px}.footer{color:var(--muted);font-size:12px;text-align:center;padding:12px}
+    @media(max-width:760px){.grid{grid-template-columns:1fr}.agents{grid-template-columns:1fr}.stage{width:100%;margin:0}.input-row{flex-wrap:wrap}.input-row input{flex-basis:100%}.evolution{flex-direction:column}.arrow{transform:rotate(90deg)}}
+  </style>
+</head>
+<body>
+  <header><div class="hero">
+    <div class="eyebrow">Agentic support · shared memory · auditability</div>
+    <h1>Never Twice <span style="color:var(--mint)">/ Second Shift</span></h1>
+    <p class="lead">A night-shift fix becomes the day shift’s starting point. Three support agents share one datapack, send only relevant context, and leave a decision trail you can replay.</p>
+    <div class="hero-meta"><span class="chip"><b>01</b> Intake</span><span class="chip"><b>02</b> Resolver</span><span class="chip"><b>03</b> Auditor</span><span class="chip">Offline demo · local datapack</span></div>
+  </div></header>
+  <main>
+    <section class="panel">
+      <div class="label">Live agent desk</div><h2>One team across two shifts</h2>
+      <div class="agents" id="agents"></div>
+      <div class="toolbar"><button class="primary" id="play">▶ Play both shifts</button><button id="step">Next step</button><button id="reset">Reset story</button><span class="stage" id="status">Ready for the night shift.</span></div>
+    </section>
+    <div class="grid">
+      <section class="panel"><div class="label">Support workflow</div><h2>From first report to remembered fix</h2>
+        <div class="input-row"><input id="issue" value="Payment webhook retry caused a duplicate charge" aria-label="Support issue"><button class="primary" id="resolve">Resolve ticket</button></div>
+        <h3>Resolver response</h3><div class="answer" id="answer">Start the guided playback or resolve this ticket to see the agents work.</div>
+        <h3>Context search · relevance</h3><div id="results" class="log empty">No retrieval yet.</div>
+        <h3>Context budget</h3><div class="counts" id="tokens"><div class="metric"><b>—</b><small>Baseline tokens</small></div><div class="metric"><b>—</b><small>Relevant slice</small></div><div class="metric"><b>—</b><small>Saved</small></div></div>
+      </section>
+      <section class="panel"><div class="label">Shared datapack</div><h2>Five zones, one memory</h2>
+        <div class="tabs" id="tabs"></div><div class="log" id="data"></div>
+        <h3>Runbook evolution</h3><div class="evolution" id="evolution"></div>
+      </section>
+    </div>
+    <section class="panel"><div class="label">Show your work</div><h2>Decision trace replay</h2><p class="muted">Each event records who acted, what retrieval returned, what context was missing, and which artifact changed.</p><div id="traces" class="log"></div></section>
+    <div class="footer">A local prototype of the “Never Solve It Twice” support loop · no external resources or network calls</div>
+  </main>
+  <script type="module">
+    import { Datapack, SupportEngine } from './engine.mjs';
+
+    const scenario = [
+      { shift: 'Night', line: 'Night shift · Intake captures the duplicate payment report.', issue: 'Payment webhook retry caused a duplicate charge' },
+      { shift: 'Night', line: 'Night shift · Resolver finds no saved fix and identifies event_id idempotency.', issue: 'Payment webhook retry caused a duplicate charge' },
+      { shift: 'Night', line: 'Night shift · Auditor promotes the private fix; runbook v1 is published.', issue: 'Payment webhook retry caused a duplicate charge' },
+      { shift: 'Day', line: 'Day shift · A new ticket arrives with the same retry pattern.', issue: 'Payment provider webhook retry created duplicate charges' },
+      { shift: 'Day', line: 'Day shift · Resolver adapts shared knowledge; relevance feedback improves retrieval.', issue: 'Payment provider webhook retry created duplicate charges' },
+      { shift: 'Day', line: 'Day shift · Auditor records the adaptation and publishes runbook v2.', issue: 'Payment provider webhook retry created duplicate charges' },
+    ];
+    let data;
+    let engine;
+    let stepIndex;
+    const agents = document.querySelector('#agents');
+    const names = { Intake: 'Receives the issue and searches shared context.', Resolver: 'Explains the fix and captures useful memory.', Auditor: 'Promotes verified fixes and versions runbooks.' };
+
+    function reset() {
+      data = new Datapack(); engine = new SupportEngine(data); stepIndex = 0;
+      document.querySelector('#answer').textContent = 'Start the guided playback or resolve this ticket to see the agents work.';
+      document.querySelector('#results').innerHTML = '<span class="empty">No retrieval yet.</span>';
+      document.querySelector('#tokens').innerHTML = '';
+      setStatus('Ready for the night shift.'); render();
+    }
+    function setStatus(message) { document.querySelector('#status').textContent = message; }
+    function render() {
+      agents.innerHTML = Object.entries(engine.agents).map(([name, state]) => `<div class="agent"><div class="agent-head"><span class="agent-name">${name}</span><span class="state ${state}">${state}</span></div><div class="agent-desc">${names[name]}</div></div>`).join('');
+      const zones = [['conversations', data.conversations.length], ['memory', data.memory.length], ['knowledge', data.knowledge.length], ['artifacts', data.artifacts.length], ['traces', data.traces.length]];
+      document.querySelector('#tabs').innerHTML = zones.map(([label, count]) => `<span class="tab">${label}<b>${count}</b></span>`).join('');
+      const entries = [...data.knowledge.map(item => ({ ...item, zone: 'shared knowledge' })), ...data.memory.filter(item => item.visibility === 'private').map(item => ({ ...item, zone: 'private memory' }))].reverse();
+      document.querySelector('#data').innerHTML = entries.map(item => `<div class="item"><b>${item.title}</b> ${item.visibility === 'shared' ? '<span class="promote">private → shared</span>' : '<span class="pill">private</span>'}<br><small>${item.text}</small></div>`).join('') || '<div class="empty">The datapack is ready for its first support case.</div>';
+      const artifacts = data.artifacts;
+      document.querySelector('#evolution').innerHTML = artifacts.length ? artifacts.map(item => `<div class="version ${item === artifacts.at(-1) ? 'current' : ''}"><small>${item === artifacts.at(-1) ? 'LATEST' : 'PREVIOUS'}</small><br><b>Runbook v${item.version}</b><br><small>${item.text}</small></div>`).join('<span class="arrow">→</span>') : '<div class="empty">Runbook v1 appears after the night shift verifies its first fix.</div>';
+      document.querySelector('#traces').innerHTML = data.traces.map(trace => `<div class="item trace"><b>#${trace.sequence} · ${trace.agent}</b> — ${trace.action} <button data-trace="${trace.sequence}">Replay</button><div class="trace-detail" id="trace-${trace.sequence}" hidden>${trace.missingContext ? `Context note: ${trace.missingContext} · ` : ''}Hash ${trace.hash.slice(0, 24)}…</div></div>`).join('') || '<div class="empty">No decisions recorded yet.</div>';
+    }
+    function showResults(found, issue) {
+      document.querySelector('#results').innerHTML = found.length ? found.map(item => `<div class="item"><div class="score-row"><b>${item.title}</b><span>${Math.round(item.score * 100)}% · ${item.visibility}</span></div><div class="bar"><i style="width:${Math.round(item.score * 100)}%"></i></div><small>Matched: ${item.matchedTerms.join(', ') || 'none'}</small></div>`).join('') : `<span class="empty">No prior memory. Resolver will create the first fix. ${data.missingContext(issue, found)}</span>`;
+    }
+    async function resolve(issue = document.querySelector('#issue').value, shift = 'Night') {
+      const found = data.search(issue);
+      const before = data.tokenComparison(issue, found);
+      showResults(found, issue);
+      const result = await engine.handle(issue, { shift });
+      document.querySelector('#answer').textContent = `${result.solution}\n\nContext check: ${result.missingContext}`;
+      document.querySelector('#tokens').innerHTML = `<div class="metric"><b>${before.baseline}</b><small>Full history baseline</small></div><div class="metric"><b>${before.slice}</b><small>Relevant context slice</small></div><div class="metric"><b class="savings">${before.savingsPercent}%</b><small>Estimated token savings</small></div>`;
+      render(); showResults(found, issue);
+    }
+    async function nextStep() {
+      if (stepIndex >= scenario.length) return;
+      const current = scenario[stepIndex++]; setStatus(current.line); document.querySelector('#issue').value = current.issue;
+      await resolve(current.issue, current.shift);
+    }
+    document.querySelector('#resolve').onclick = () => resolve();
+    document.querySelector('#step').onclick = nextStep;
+    document.querySelector('#play').onclick = async () => { while (stepIndex < scenario.length) { await nextStep(); await new Promise(done => setTimeout(done, 500)); } };
+    document.querySelector('#reset').onclick = reset;
+    document.querySelector('#traces').addEventListener('click', event => { const sequence = event.target.dataset.trace; if (!sequence) return; const detail = document.querySelector(`#trace-${sequence}`); detail.hidden = !detail.hidden; });
+    reset();
+  </script>
+</body>
+</html>
